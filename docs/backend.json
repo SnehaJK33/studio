@@ -1,0 +1,467 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the MindBloom application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "Date and time when the user registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "registrationDate"
+      ]
+    },
+    "JournalEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JournalEntry",
+      "type": "object",
+      "description": "Represents a journal entry created by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the journal entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N JournalEntry)"
+        },
+        "entryText": {
+          "type": "string",
+          "description": "The text content of the journal entry."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time when the journal entry was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "entryText",
+        "timestamp"
+      ]
+    },
+    "AssessmentTest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AssessmentTest",
+      "type": "object",
+      "description": "Represents a mental health self-assessment test.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the assessment test."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the assessment test (e.g., Depression, Anxiety)."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the assessment test measures."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "TestQuestion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TestQuestion",
+      "type": "object",
+      "description": "Represents a question in a mental health self-assessment test.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the test question."
+        },
+        "assessmentTestId": {
+          "type": "string",
+          "description": "Reference to AssessmentTest. (Relationship: AssessmentTest 1:N TestQuestion)"
+        },
+        "questionText": {
+          "type": "string",
+          "description": "The text of the question."
+        }
+      },
+      "required": [
+        "id",
+        "assessmentTestId",
+        "questionText"
+      ]
+    },
+    "QuestionOption": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "QuestionOption",
+      "type": "object",
+      "description": "Represents an answer option for a test question.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the question option."
+        },
+        "testQuestionId": {
+          "type": "string",
+          "description": "Reference to TestQuestion. (Relationship: TestQuestion 1:N QuestionOption)"
+        },
+        "optionText": {
+          "type": "string",
+          "description": "The text of the answer option."
+        },
+        "score": {
+          "type": "number",
+          "description": "The score assigned to this answer option."
+        }
+      },
+      "required": [
+        "id",
+        "testQuestionId",
+        "optionText",
+        "score"
+      ]
+    },
+    "TestResult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TestResult",
+      "type": "object",
+      "description": "Represents the result of a user taking an assessment test.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the test result."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N TestResult)"
+        },
+        "assessmentTestId": {
+          "type": "string",
+          "description": "Reference to AssessmentTest. (Relationship: AssessmentTest 1:N TestResult)"
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "The total score achieved on the test."
+        },
+        "resultDateTime": {
+          "type": "string",
+          "description": "Date and time when the test was completed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "assessmentTestId",
+        "totalScore",
+        "resultDateTime"
+      ]
+    },
+    "MoodEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MoodEntry",
+      "type": "object",
+      "description": "Represents a user's recorded mood entry.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the mood entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N MoodEntry)"
+        },
+        "moodRating": {
+          "type": "number",
+          "description": "A numerical rating of the user's mood (e.g., 1-5)."
+        },
+        "entryDateTime": {
+          "type": "string",
+          "description": "Date and time when the mood was recorded.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "moodRating",
+        "entryDateTime"
+      ]
+    },
+    "ChatbotSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatbotSession",
+      "type": "object",
+      "description": "Represents a chat session between a user and the AI chatbot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat session."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ChatbotSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Date and time when the chat session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Date and time when the chat session ended.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "startTime"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single message within a chatbot session.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat message."
+        },
+        "chatbotSessionId": {
+          "type": "string",
+          "description": "Reference to ChatbotSession. (Relationship: ChatbotSession 1:N ChatMessage)"
+        },
+        "sender": {
+          "type": "string",
+          "description": "Indicates the sender of the message (e.g., 'user' or 'chatbot')."
+        },
+        "messageText": {
+          "type": "string",
+          "description": "The text content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "chatbotSessionId",
+        "sender",
+        "messageText",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Access is limited to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/journalEntries/{journalEntryId}",
+        "definition": {
+          "entityName": "JournalEntry",
+          "schema": {
+            "$ref": "#/backend/entities/JournalEntry"
+          },
+          "description": "Stores journal entries for each user. Path-based ownership ensures only the user can access their own entries.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "journalEntryId",
+              "description": "The unique identifier of the journal entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/assessmentTests/{assessmentTestId}",
+        "definition": {
+          "entityName": "AssessmentTest",
+          "schema": {
+            "$ref": "#/backend/entities/AssessmentTest"
+          },
+          "description": "Stores assessment tests available to all users.  These are static test definitions.",
+          "params": [
+            {
+              "name": "assessmentTestId",
+              "description": "The unique identifier of the assessment test."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/assessmentTests/{assessmentTestId}/testQuestions/{testQuestionId}",
+        "definition": {
+          "entityName": "TestQuestion",
+          "schema": {
+            "$ref": "#/backend/entities/TestQuestion"
+          },
+          "description": "Stores test questions for each assessment test. These are static test definitions.",
+          "params": [
+            {
+              "name": "assessmentTestId",
+              "description": "The unique identifier of the assessment test."
+            },
+            {
+              "name": "testQuestionId",
+              "description": "The unique identifier of the test question."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/assessmentTests/{assessmentTestId}/testQuestions/{testQuestionId}/questionOptions/{questionOptionId}",
+        "definition": {
+          "entityName": "QuestionOption",
+          "schema": {
+            "$ref": "#/backend/entities/QuestionOption"
+          },
+          "description": "Stores question options for each test question. These are static test definitions.",
+          "params": [
+            {
+              "name": "assessmentTestId",
+              "description": "The unique identifier of the assessment test."
+            },
+            {
+              "name": "testQuestionId",
+              "description": "The unique identifier of the test question."
+            },
+            {
+              "name": "questionOptionId",
+              "description": "The unique identifier of the question option."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/testResults/{testResultId}",
+        "definition": {
+          "entityName": "TestResult",
+          "schema": {
+            "$ref": "#/backend/entities/TestResult"
+          },
+          "description": "Stores test results for each user. Path-based ownership ensures only the user can access their own results.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "testResultId",
+              "description": "The unique identifier of the test result."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/moodEntries/{moodEntryId}",
+        "definition": {
+          "entityName": "MoodEntry",
+          "schema": {
+            "$ref": "#/backend/entities/MoodEntry"
+          },
+          "description": "Stores mood entries for each user. Path-based ownership ensures only the user can access their own mood entries.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "moodEntryId",
+              "description": "The unique identifier of the mood entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chatbotSessions/{chatbotSessionId}",
+        "definition": {
+          "entityName": "ChatbotSession",
+          "schema": {
+            "$ref": "#/backend/entities/ChatbotSession"
+          },
+          "description": "Stores chatbot sessions for each user. Path-based ownership ensures only the user can access their own chatbot sessions.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "chatbotSessionId",
+              "description": "The unique identifier of the chatbot session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chatbotSessions/{chatbotSessionId}/chatMessages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages within each chatbot session. Path-based ownership ensures only the user can access their own chat messages.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "chatbotSessionId",
+              "description": "The unique identifier of the chatbot session."
+            },
+            {
+              "name": "chatMessageId",
+              "description": "The unique identifier of the chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure data privacy, security, and scalability for the MindBloom application. It utilizes path-based ownership for user-specific data and segregates data types into separate collections to simplify security rules. Authorization Independence is achieved by avoiding hierarchical authorization dependencies, which promotes atomic operations and eases debugging.\n\n*   **Users Collection:** Stores user profiles. Access is limited to the user themselves, ensuring data privacy.\n*   **User-Owned Data:** Journal entries, mood entries, chatbot sessions, and test results are stored in subcollections under each user's document. This path-based ownership simplifies security rules, allowing only the user to access their own data.  This structure supports QAPs because listing operations can be securely performed within the user's subcollections without exposing data from other users.\n*   **Assessment Tests, Test Questions, and Question Options:** These are stored in top-level collections accessible to all users, ensuring QAPs without compromising security because these collections contain static test data that does not contain user-specific information.\n\nBy using path-based ownership and segregating data with different access requirements, the structure supports robust security rules that are easy to understand and maintain, fulfilling the core design principles."
+  }
+}

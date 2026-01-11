@@ -1,0 +1,230 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership security model. All user-generated
+ * data (like journal entries, mood logs, test results, and chat sessions) is private and sandboxed
+ * within that user's own data tree. A user can only ever access their own information.
+ *
+ * Data Structure: The data is organized into two main branches:
+ * 1. /users/{userId}/...: Contains all private, user-specific data, nested in subcollections under
+ *    the user's unique ID. This path-based ownership is the cornerstone of the security model.
+ * 2. /assessmentTests/...: A top-level collection containing public, read-only "static" data
+ *    like test questions and answers that are available to all users of the application.
+ *
+ * Key Security Decisions:
+ * - User Privacy: Users cannot list or view the profiles of other users. They can only get their own profile.
+ * - Strict Ownership: All operations (read, write, delete) on user-generated content are restricted
+ *   to the authenticated owner of that data.
+ * - Public Content: Assessment tests and their questions are publicly readable by anyone, including
+ *   unauthenticated users, but cannot be modified by any client. This content is assumed to be
+ *   managed by developers/admins via a trusted server environment.
+ * - Data Integrity: On creation, documents within a user's data tree (e.g., a journal entry) must
+ *   contain a 'userId' field that matches the user's ID in the path, ensuring a permanent, auditable
+ *   link to the owner. This owner link is immutable once set.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------------------------
+    // Helper Functions
+    // --------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the provided userId.
+     * This is the fundamental check for user-owned documents.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * For update/delete operations, confirms the document exists AND the user is the owner.
+     * Prevents modifying non-existent data and combines two common checks.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * On create, validates that the new user document's internal `id` field
+     * matches the document ID ({userId}), ensuring path and data consistency.
+     */
+    function isCreatingOwnProfile(userId) {
+      return isOwner(userId) && request.resource.data.id == userId;
+    }
+    
+    /**
+     * On update, ensures critical relational fields like the user ID are not changed.
+     */
+    function isUpdatingOwnProfile() {
+      // The user ID, which acts as the primary key, must be immutable.
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * On create, validates that a new document in a user's subcollection
+     * contains a `userId` field that correctly points back to the owner.
+     */
+    function isCreatingOwnContent(userId) {
+      return isOwner(userId) && request.resource.data.userId == userId;
+    }
+
+    /**
+     * On update, ensures the ownership link (`userId` field) within a document is immutable.
+     */
+    function isUpdatingOwnContent() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // --------------------------------------------------------------------
+    // User Data Rules (/users)
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own user profile document.
+     * @deny (get) A user trying to read another user's profile.
+     * @deny (list) Any user trying to list all user profiles in the app.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isCreatingOwnProfile(userId);
+      allow update: if isExistingOwner(userId) && isUpdatingOwnProfile();
+      allow delete: if false;
+
+      /**
+       * @description Controls access to a user's private journal entries.
+       * @path /users/{userId}/journalEntries/{journalEntryId}
+       * @allow (create) An authenticated user creating a journal entry for themselves.
+       * @deny (get) A user trying to read another user's journal entry.
+       * @principle Enforces strict ownership for all personal and sensitive data.
+       */
+      match /journalEntries/{journalEntryId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnContent(userId);
+        allow update: if isExistingOwner(userId) && isUpdatingOwnContent();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's private test results.
+       * @path /users/{userId}/testResults/{testResultId}
+       * @allow (get) An authenticated user retrieving their own test result.
+       * @deny (list) A user trying to list another user's test results.
+       * @principle Enforces strict ownership for all personal and sensitive data.
+       */
+      match /testResults/{testResultId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnContent(userId);
+        allow update: if isExistingOwner(userId) && isUpdatingOwnContent();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's private mood entries.
+       * @path /users/{userId}/moodEntries/{moodEntryId}
+       * @allow (create) An authenticated user creating a mood entry for themselves.
+       * @deny (delete) A user trying to delete another user's mood entry.
+       * @principle Enforces strict ownership for all personal and sensitive data.
+       */
+      match /moodEntries/{moodEntryId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnContent(userId);
+        allow update: if isExistingOwner(userId) && isUpdatingOwnContent();
+        allow delete: if isExistingOwner(userId);
+      }
+
+      /**
+       * @description Controls access to a user's private chatbot sessions.
+       * @path /users/{userId}/chatbotSessions/{chatbotSessionId}
+       * @allow (get) An authenticated user retrieving their own chat session.
+       * @deny (update) A user trying to modify another user's chat session metadata.
+       * @principle Enforces strict ownership for all personal and sensitive data.
+       */
+      match /chatbotSessions/{chatbotSessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isCreatingOwnContent(userId);
+        allow update: if isExistingOwner(userId) && isUpdatingOwnContent();
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Controls access to messages within a user's private chatbot session.
+         * @path /users/{userId}/chatbotSessions/{chatbotSessionId}/chatMessages/{chatMessageId}
+         * @allow (list) An authenticated user listing messages in their own chat session.
+         * @deny (create) A user trying to add a message to another user's chat session.
+         * @principle Inherits ownership from the parent path, securing the entire data tree.
+         */
+        match /chatMessages/{chatMessageId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId); // Chat messages don't have a userId field, so we just check path ownership.
+          allow update: if isExistingOwner(userId); // Simplistic update, assumes sender validation is in app logic.
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    // --------------------------------------------------------------------
+    // Public Assessment Test Data
+    // --------------------------------------------------------------------
+
+    /**
+     * @description Controls access to public assessment tests. This data is read-only for all clients.
+     * @path /assessmentTests/{assessmentTestId}
+     * @allow (get) Any user, authenticated or not, reading a test definition.
+     * @allow (list) Any user, authenticated or not, listing all available tests.
+     * @deny (create) Any client trying to create a new assessment test.
+     * @principle Segregates public read-only content from private user data, allowing for simple and secure rules.
+     */
+    match /assessmentTests/{assessmentTestId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+
+      /**
+       * @description Controls access to public test questions. This data is read-only for all clients.
+       * @path /assessmentTests/{assessmentTestId}/testQuestions/{testQuestionId}
+       * @allow (get) Any user reading a specific question.
+       * @deny (update) Any client trying to modify a question's text.
+       * @principle Ensures static application content cannot be tampered with by clients.
+       */
+      match /testQuestions/{testQuestionId} {
+        allow get: if true;
+        allow list: if true;
+        allow create: if false;
+        allow update: if false;
+        allow delete: if false;
+
+        /**
+         * @description Controls access to public question options. This data is read-only for all clients.
+         * @path /assessmentTests/{assessmentTestId}/testQuestions/{testQuestionId}/questionOptions/{questionOptionId}
+         * @allow (get) Any user reading a specific answer option.
+         * @deny (delete) Any client trying to delete an answer option.
+         * @principle Ensures static application content cannot be tampered with by clients.
+         */
+        match /questionOptions/{questionOptionId} {
+          allow get: if true;
+          allow list: if true;
+          allow create: if false;
+          allow update: if false;
+          allow delete: if false;
+        }
+      }
+    }
+  }
+}
