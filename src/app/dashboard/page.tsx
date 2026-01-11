@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import {
-  Activity,
   ArrowUpRight,
   BookOpen,
   MessageCircle,
-  TrendingUp,
 } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit, Timestamp } from 'firebase/firestore';
@@ -30,8 +28,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
-import { JournalEntry, AssessmentResult } from '@/lib/types';
+import { JournalEntry, AssessmentResult, MoodEntry } from '@/lib/types';
 import { summarizeJournalEntries } from '@/ai/flows/summarize-journal-entries';
+import MoodTracker from '@/components/mood-tracker';
+import MoodChart from '@/components/mood-chart';
 
 function RecentJournalEntries() {
   const { user } = useUser();
@@ -202,63 +202,42 @@ function RecentAssessments() {
 
 
 export default function Dashboard() {
+    const { user } = useUser();
+    const firestore = useFirestore();
+
+    const moodEntriesQuery = useMemoFirebase(() => {
+        if (!user) return null;
+        return query(
+            collection(firestore, `users/${user.uid}/moodEntries`),
+            orderBy('createdAt', 'desc')
+        );
+    }, [user, firestore]);
+    
+    const { data: moodEntries, isLoading: isLoadingMoods } = useCollection<MoodEntry>(moodEntriesQuery);
+
   return (
     <>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">New Journal Entry</CardTitle>
-            <BookOpen className="h-4 w-4 text-muted-foreground" />
+          <CardHeader>
+            <CardTitle>Track Your Mood</CardTitle>
+            <CardDescription>How are you feeling right now?</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Write down your thoughts and feelings.
-            </p>
-            <Button size="sm" className="mt-2" asChild>
-              <Link href="/dashboard/journal">Create Entry</Link>
-            </Button>
+            <MoodTracker />
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI Companion</CardTitle>
-            <MessageCircle className="h-4 w-4 text-muted-foreground" />
+          <CardHeader>
+              <CardTitle>Your Mood Over Time</CardTitle>
+              <CardDescription>A look at your recent emotional patterns.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
-              Chat with your supportive AI friend.
-            </p>
-            <Button size="sm" className="mt-2" asChild>
-              <Link href="/dashboard/chat">Start Chatting</Link>
-            </Button>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Your Mood</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Feeling Okay</div>
-            <p className="text-xs text-muted-foreground">
-              Based on your recent entries.
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">+573</div>
-            <p className="text-xs text-muted-foreground">
-              +201 since last hour
-            </p>
+              <MoodChart moodEntries={moodEntries} isLoading={isLoadingMoods} />
           </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3 mt-8">
         <RecentJournalEntries />
         <RecentAssessments />
       </div>

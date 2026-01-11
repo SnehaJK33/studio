@@ -38,3 +38,12 @@ export type ChatMessage = {
   role: 'user' | 'bot';
   content: string;
 };
+
+export type Mood = 'Happy' | 'Calm' | 'Okay' | 'Anxious' | 'Sad';
+
+export type MoodEntry = {
+    id: string;
+    userId: string;
+    mood: Mood;
+    createdAt: Timestamp;
+};
