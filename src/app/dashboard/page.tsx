@@ -3,8 +3,6 @@
 import Link from 'next/link';
 import {
   ArrowUpRight,
-  BookOpen,
-  MessageCircle,
 } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit, Timestamp } from 'firebase/firestore';
@@ -44,7 +42,7 @@ function RecentJournalEntries() {
     return query(
       collection(firestore, 'users', user.uid, 'journalEntries'),
       orderBy('createdAt', 'desc'),
-      limit(3)
+      limit(5)
     );
   }, [firestore, user]);
 
@@ -61,7 +59,7 @@ function RecentJournalEntries() {
   }, [entries]);
 
   return (
-    <Card className="xl:col-span-2">
+    <Card className="col-span-1 lg:col-span-2">
       <CardHeader className="flex flex-row items-center">
         <div className="grid gap-2">
           <CardTitle>Recent Journal Entries</CardTitle>
@@ -71,7 +69,7 @@ function RecentJournalEntries() {
           )}
            {!isSummaryLoading && !summary && !isLoading && (
              <CardDescription>
-                A look at your most recent reflections.
+                Your most recent reflections. The AI summary will appear here once you have a few entries.
               </CardDescription>
            )}
         </div>
@@ -107,7 +105,7 @@ function RecentJournalEntries() {
                 <TableRow key={entry.id}>
                   <TableCell>
                     <div className="font-medium">
-                      {entry.createdAt ? format(entry.createdAt.toDate(), 'MMMM d, yyyy') : 'Just now'}
+                      {entry.createdAt ? format(entry.createdAt.toDate(), 'MMM d, yyyy') : 'Just now'}
                     </div>
                   </TableCell>
                   <TableCell>
@@ -118,7 +116,7 @@ function RecentJournalEntries() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={2} className="text-center text-muted-foreground">
+                <TableCell colSpan={2} className="text-center text-muted-foreground h-24">
                   No journal entries yet.
                 </TableCell>
               </TableRow>
@@ -139,7 +137,7 @@ function RecentAssessments() {
         return query(
             collection(firestore, `users/${user.uid}/testResults`),
             orderBy('createdAt', 'desc'),
-            limit(3)
+            limit(5)
         );
     }, [user, firestore]);
 
@@ -156,29 +154,26 @@ function RecentAssessments() {
 
     return (
         <Card>
-            <CardHeader>
-                <CardTitle>Recent Assessments</CardTitle>
-                <CardDescription>
-                    Your latest self-assessment results.
-                </CardDescription>
+            <CardHeader className="flex flex-row items-center">
+                <div className="grid gap-2">
+                    <CardTitle>Recent Assessments</CardTitle>
+                    <CardDescription>
+                        Your latest self-assessment results.
+                    </CardDescription>
+                </div>
+                 <Button asChild size="sm" className="ml-auto gap-1">
+                    <Link href="/dashboard/assessments">
+                        View All
+                        <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                </Button>
             </CardHeader>
             <CardContent className="grid gap-8">
                  {isLoading ? (
                     <div className="space-y-6">
-                        <div className="flex items-center gap-4">
-                            <div className="grid gap-1.5">
-                               <Skeleton className="h-5 w-20" />
-                               <Skeleton className="h-4 w-32" />
-                            </div>
-                            <Skeleton className="h-5 w-16 ml-auto" />
-                        </div>
-                        <div className="flex items-center gap-4">
-                            <div className="grid gap-1.5">
-                               <Skeleton className="h-5 w-20" />
-                               <Skeleton className="h-4 w-32" />
-                            </div>
-                            <Skeleton className="h-5 w-16 ml-auto" />
-                        </div>
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
+                        <Skeleton className="h-12 w-full" />
                     </div>
                 ) : results && results.length > 0 ? (
                     results.map(result => (
@@ -186,14 +181,14 @@ function RecentAssessments() {
                             <div className="grid gap-1">
                                 <p className="text-sm font-medium leading-none capitalize">{result.assessmentSlug}</p>
                                 <p className="text-sm text-muted-foreground">
-                                    Completed on {result.createdAt ? format(result.createdAt.toDate(), 'MMMM d, yyyy') : 'a moment ago'}
+                                    {result.createdAt ? format(result.createdAt.toDate(), 'MMM d, yyyy') : 'a moment ago'}
                                 </p>
                             </div>
                             <div className={`ml-auto font-medium ${levelColor(result.level)}`}>{result.level}</div>
                         </div>
                     ))
                 ) : (
-                    <p className="text-center text-muted-foreground">No assessments taken yet.</p>
+                    <p className="text-center text-muted-foreground h-24 flex items-center justify-center">No assessments taken yet.</p>
                 )}
             </CardContent>
         </Card>
@@ -216,8 +211,16 @@ export default function Dashboard() {
     const { data: moodEntries, isLoading: isLoadingMoods } = useCollection<MoodEntry>(moodEntriesQuery);
 
   return (
-    <>
-      <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
+    <div className="flex flex-col gap-8">
+       <div className="flex flex-col gap-2">
+            <h1 className="text-3xl font-bold tracking-tight">
+                Welcome back, {user?.displayName || user?.email?.split('@')[0] || 'friend'}!
+            </h1>
+            <p className="text-muted-foreground">
+                Here&apos;s a look at your personal safe space.
+            </p>
+       </div>
+      <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Track Your Mood</CardTitle>
@@ -237,10 +240,10 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
-      <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3 mt-8">
+      <div className="grid gap-6 lg:grid-cols-3">
         <RecentJournalEntries />
         <RecentAssessments />
       </div>
-    </>
+    </div>
   );
 }
