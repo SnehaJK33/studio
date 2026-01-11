@@ -1,6 +1,6 @@
 "use client";
 
-import { Smile, Annoyed, Frown, Meh, Calm } from 'lucide-react';
+import { Smile, Annoyed, Frown, Meh, Sparkles } from 'lucide-react';
 import { useUser, useFirestore } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -10,7 +10,7 @@ import type { Mood } from '@/lib/types';
 
 const moods: { name: Mood; icon: React.ReactNode }[] = [
     { name: 'Happy', icon: <Smile className="h-8 w-8 text-green-500" /> },
-    { name: 'Calm', icon: <Calm className="h-8 w-8 text-blue-500" /> },
+    { name: 'Calm', icon: <Sparkles className="h-8 w-8 text-blue-500" /> },
     { name: 'Okay', icon: <Meh className="h-8 w-8 text-yellow-500" /> },
     { name: 'Anxious', icon: <Annoyed className="h-8 w-8 text-orange-500" /> },
     { name: 'Sad', icon: <Frown className="h-8 w-8 text-red-500" /> },
