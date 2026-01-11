@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   ArrowUpRight,
+  Lightbulb,
 } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, limit, Timestamp } from 'firebase/firestore';
@@ -30,6 +31,7 @@ import { JournalEntry, AssessmentResult, MoodEntry } from '@/lib/types';
 import { summarizeJournalEntries } from '@/ai/flows/summarize-journal-entries';
 import MoodTracker from '@/components/mood-tracker';
 import MoodChart from '@/components/mood-chart';
+import { dailyTips } from '@/lib/wellness-tips';
 
 function RecentJournalEntries() {
   const { user } = useUser();
@@ -195,6 +197,29 @@ function RecentAssessments() {
     );
 }
 
+function DailyTip() {
+    const [tip, setTip] = useState('');
+
+    useEffect(() => {
+        const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).valueOf()) / 1000 / 60 / 60 / 24);
+        setTip(dailyTips[dayOfYear % dailyTips.length]);
+    }, []);
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Daily Wellness Tip</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="flex items-start gap-4">
+                    <Lightbulb className="h-6 w-6 text-primary mt-1 shrink-0"/>
+                    <p className="text-muted-foreground">{tip}</p>
+                </div>
+            </CardContent>
+        </Card>
+    )
+}
+
 
 export default function Dashboard() {
     const { user } = useUser();
@@ -220,8 +245,8 @@ export default function Dashboard() {
                 Here&apos;s a look at your personal safe space.
             </p>
        </div>
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Track Your Mood</CardTitle>
             <CardDescription>How are you feeling right now?</CardDescription>
@@ -230,6 +255,9 @@ export default function Dashboard() {
             <MoodTracker />
           </CardContent>
         </Card>
+        <DailyTip />
+      </div>
+       <div className="grid gap-6 md:grid-cols-1">
         <Card>
           <CardHeader>
               <CardTitle>Your Mood Over Time</CardTitle>

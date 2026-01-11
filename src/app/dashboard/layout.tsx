@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Bell,
   BookOpen,
+  BrainCircuit,
   ClipboardList,
   Home,
   LineChart,
@@ -36,6 +37,7 @@ const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
   { href: '/dashboard/journal', label: 'Journal', icon: BookOpen },
   { href: '/dashboard/chat', label: 'AI Chat', icon: MessageCircle },
+  { href: '/dashboard/exercises', label: 'Exercises', icon: BrainCircuit },
   { href: '/dashboard/assessments', label: 'Assessments', icon: ClipboardList },
 ];
 
