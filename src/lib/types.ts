@@ -21,7 +21,7 @@ export type Assessment = {
   results: {
     low: { threshold: number; feedback: string };
     moderate: { threshold: number; feedback: string };
-    high: { feedback: string };
+    high: { threshold: number; feedback: string };
   };
 };
 

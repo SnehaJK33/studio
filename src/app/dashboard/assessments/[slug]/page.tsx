@@ -10,11 +10,17 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
+import { useUser, useFirestore } from '@/firebase';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AssessmentTestPage() {
   const params = useParams();
   const slug = params.slug as string;
   const assessment = assessments.find((a) => a.slug === slug);
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -23,6 +29,39 @@ export default function AssessmentTestPage() {
   if (!assessment) {
     notFound();
   }
+  
+  const totalScore = answers.reduce((acc, score) => acc + score, 0);
+
+  const getResult = () => {
+    if (totalScore <= assessment.results.low.threshold) {
+      return { level: "Low" as const, feedback: assessment.results.low.feedback };
+    }
+    if (totalScore <= assessment.results.moderate.threshold) {
+      return { level: "Moderate" as const, feedback: assessment.results.moderate.feedback };
+    }
+    return { level: "High" as const, feedback: assessment.results.high.feedback };
+  };
+
+  const saveResult = async () => {
+      if (!user) return;
+
+      const result = getResult();
+
+      try {
+          await addDoc(collection(firestore, `users/${user.uid}/testResults`), {
+              userId: user.uid,
+              assessmentSlug: slug,
+              score: totalScore,
+              level: result.level,
+              createdAt: serverTimestamp(),
+          });
+          toast({ title: "Result Saved", description: "Your assessment result has been saved to your dashboard." });
+      } catch (error) {
+          console.error("Error saving assessment result: ", error);
+          toast({ variant: 'destructive', title: "Save Failed", description: "Could not save your assessment result." });
+      }
+  }
+
 
   const handleNext = (score: number) => {
     const newAnswers = [...answers];
@@ -33,12 +72,28 @@ export default function AssessmentTestPage() {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       setShowResults(true);
+      // We need to do this here because `answers` state isn't updated yet
+      const finalAnswers = [...newAnswers, score];
+      const finalScore = finalAnswers.reduce((acc, s) => acc + s, 0);
+      
+      // A slight delay to ensure the final score is calculated before saving.
+      setTimeout(() => saveResult(), 100);
     }
   };
 
   const handleSelectOption = (score: number) => {
+    const newAnswers = [...answers];
+    newAnswers[currentQuestionIndex] = score;
+    setAnswers(newAnswers);
     // Automatically move to next question after a brief delay
-    setTimeout(() => handleNext(score), 200);
+    setTimeout(() => {
+        if (currentQuestionIndex < assessment.questions.length - 1) {
+            setCurrentQuestionIndex(currentQuestionIndex + 1);
+        } else {
+            setShowResults(true);
+            saveResult();
+        }
+    }, 200);
   };
   
   const resetTest = () => {
@@ -46,18 +101,6 @@ export default function AssessmentTestPage() {
       setAnswers([]);
       setShowResults(false);
   }
-
-  const totalScore = answers.reduce((acc, score) => acc + score, 0);
-
-  const getResult = () => {
-    if (totalScore <= assessment.results.low.threshold) {
-      return { level: "Low", feedback: assessment.results.low.feedback };
-    }
-    if (totalScore <= assessment.results.moderate.threshold) {
-      return { level: "Moderate", feedback: assessment.results.moderate.feedback };
-    }
-    return { level: "High", feedback: assessment.results.high.feedback };
-  };
 
   const progress = ((currentQuestionIndex + 1) / assessment.questions.length) * 100;
   const result = getResult();

@@ -98,6 +98,7 @@ export const assessments: Assessment[] = [
         feedback: 'Your responses suggest a moderate level of depressive symptoms. It may be helpful to talk about these feelings with a trusted friend, family member, or a mental health professional. Remember to be kind to yourself.'
       },
       high: {
+        threshold: 27,
         feedback: 'Your responses suggest a high level of depressive symptoms. It\'s brave of you to acknowledge these feelings. We strongly encourage you to speak with a mental health professional or a doctor. Your well-being is important.'
       },
     },
@@ -118,7 +119,7 @@ export const assessments: Assessment[] = [
     results: {
       low: { threshold: 4, feedback: 'Your responses suggest a low level of anxiety. Keeping up with healthy coping strategies and self-care is a great way to maintain your well-being.' },
       moderate: { threshold: 14, feedback: 'Your responses suggest a moderate level of anxiety. It might be helpful to explore relaxation techniques or discuss your feelings with someone you trust. Seeking support is a sign of strength.' },
-      high: { feedback: 'Your responses suggest a high level of anxiety. These feelings can be very challenging. We strongly recommend talking to a mental health professional who can provide support and guidance. You don\'t have to go through this alone.' },
+      high: { threshold: 21, feedback: 'Your responses suggest a high level of anxiety. These feelings can be very challenging. We strongly recommend talking to a mental health professional who can provide support and guidance. You don\'t have to go through this alone.' },
     },
   },
   {
@@ -140,7 +141,7 @@ export const assessments: Assessment[] = [
     results: {
       low: { threshold: 13, feedback: 'Your responses suggest a low level of perceived stress. It seems like you have a good handle on things right now, which is wonderful.' },
       moderate: { threshold: 26, feedback: 'Your responses suggest a moderate level of perceived stress. Everyone feels this way sometimes. It might be helpful to identify your stressors and explore stress-management techniques like mindfulness or exercise.' },
-      high: { feedback: 'Your responses suggest a high level of perceived stress. It sounds like things might be feeling overwhelming right now. Please consider talking with a professional who can help you develop coping strategies. Your health is a priority.' },
+      high: { threshold: 40, feedback: 'Your responses suggest a high level of perceived stress. It sounds like things might be feeling overwhelming right now. Please consider talking with a professional who can help you develop coping strategies. Your health is a priority.' },
     },
   },
 ];
