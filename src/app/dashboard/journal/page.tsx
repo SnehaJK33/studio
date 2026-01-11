@@ -1,12 +1,13 @@
+
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from 'date-fns';
-import { collection, addDoc, query, where, getDocs, Timestamp, orderBy, serverTimestamp } from "firebase/firestore";
-import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, serverTimestamp } from "firebase/firestore";
+import { useFirestore, useUser, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +42,7 @@ export default function JournalPage() {
   });
 
   const journalEntriesQuery = useMemoFirebase(() => {
-    if (!user) return null;
+    if (!user || !firestore) return null;
     return query(
         collection(firestore, "users", user.uid, "journalEntries"), 
         orderBy("createdAt", "desc")
@@ -51,7 +52,7 @@ export default function JournalPage() {
   const { data: entries, isLoading } = useCollection<JournalEntry>(journalEntriesQuery);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) return;
+    if (!user || !firestore) return;
     setIsSubmitting(true);
     
     const entryData = {
@@ -60,22 +61,14 @@ export default function JournalPage() {
         createdAt: serverTimestamp(),
     };
 
-    try {
-        await addDoc(collection(firestore, "users", user.uid, "journalEntries"), entryData);
-        toast({
-            title: "Entry saved",
-            description: "Your thoughts are safe with us.",
-        });
-        form.reset();
-    } catch (error: any) {
-         toast({
-            variant: "destructive",
-            title: "Failed to save entry",
-            description: error.message,
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+    addDocumentNonBlocking(collection(firestore, "users", user.uid, "journalEntries"), entryData);
+    
+    toast({
+        title: "Entry saved",
+        description: "Your thoughts are safe with us.",
+    });
+    form.reset();
+    setIsSubmitting(false);
   }
 
   return (

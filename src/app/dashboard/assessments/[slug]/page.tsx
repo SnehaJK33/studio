@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -10,8 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
-import { useUser, useFirestore } from '@/firebase';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
 export default function AssessmentTestPage() {
@@ -43,25 +44,21 @@ export default function AssessmentTestPage() {
   };
 
   const saveResult = async () => {
-      if (!user) return;
+      if (!user || !firestore) return;
 
       const result = getResult();
-
-      try {
-          await addDoc(collection(firestore, `users/${user.uid}/testResults`), {
-              userId: user.uid,
-              assessmentSlug: slug,
-              score: totalScore,
-              level: result.level,
-              createdAt: serverTimestamp(),
-          });
-          toast({ title: "Result Saved", description: "Your assessment result has been saved to your dashboard." });
-      } catch (error) {
-          console.error("Error saving assessment result: ", error);
-          toast({ variant: 'destructive', title: "Save Failed", description: "Could not save your assessment result." });
-      }
+      const resultData = {
+          userId: user.uid,
+          assessmentSlug: slug,
+          score: totalScore,
+          level: result.level,
+          createdAt: serverTimestamp(),
+      };
+      
+      addDocumentNonBlocking(collection(firestore, `users/${user.uid}/testResults`), resultData);
+      
+      toast({ title: "Result Saved", description: "Your assessment result has been saved to your dashboard." });
   }
-
 
   const handleNext = (score: number) => {
     const newAnswers = [...answers];

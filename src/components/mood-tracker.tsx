@@ -1,8 +1,9 @@
+
 "use client";
 
 import { Smile, Annoyed, Frown, Meh, Sparkles } from 'lucide-react';
-import { useUser, useFirestore } from '@/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Button } from '@/components/ui/button';
@@ -22,7 +23,7 @@ export default function MoodTracker() {
     const { toast } = useToast();
 
     const handleMoodSelect = async (mood: Mood) => {
-        if (!user) {
+        if (!user || !firestore) {
             toast({
                 variant: 'destructive',
                 title: 'Not logged in',
@@ -31,24 +32,18 @@ export default function MoodTracker() {
             return;
         }
 
-        try {
-            await addDoc(collection(firestore, `users/${user.uid}/moodEntries`), {
-                userId: user.uid,
-                mood: mood,
-                createdAt: serverTimestamp(),
-            });
-            toast({
-                title: 'Mood logged',
-                description: `You've logged your mood as: ${mood}`,
-            });
-        } catch (error) {
-            console.error("Error logging mood: ", error);
-            toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: 'Could not log your mood. Please try again.',
-            });
-        }
+        const moodData = {
+            userId: user.uid,
+            mood: mood,
+            createdAt: serverTimestamp(),
+        };
+
+        addDocumentNonBlocking(collection(firestore, `users/${user.uid}/moodEntries`), moodData);
+        
+        toast({
+            title: 'Mood logged',
+            description: `You've logged your mood as: ${mood}`,
+        });
     };
 
     return (
