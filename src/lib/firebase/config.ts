@@ -1,6 +1,11 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { config } from 'dotenv';
+
+if (typeof window === 'undefined') {
+  config({ path: '.env.local' });
+}
 
 // This config is used for both client and server-side initialization.
 // On the server, process.env variables are used.
