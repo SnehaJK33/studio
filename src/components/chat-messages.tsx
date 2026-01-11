@@ -15,7 +15,7 @@ import {
   FormField,
   FormItem,
 } from "@/components/ui/form";
-import { useAuth } from "@/hooks/use-auth";
+import { useUser } from "@/firebase";
 import { ChatMessage } from "@/lib/types";
 import { chatbotAdaptsToUserSentiment } from "@/ai/flows/chatbot-adapts-to-user-sentiment";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -26,7 +26,7 @@ const formSchema = z.object({
 });
 
 export function ChatInterface() {
-  const { user } = useAuth();
+  const { user } = useUser();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'bot',

@@ -5,17 +5,18 @@ import { Button } from '@/components/ui/button';
 import Logo from '@/components/logo';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
-import { signOutUser } from '@/lib/firebase/auth';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
 export default function SiteHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user } = useAuth();
+  const { user } = useUser();
+  const auth = useAuth();
   const router = useRouter();
 
   const handleSignOut = async () => {
-    await signOutUser();
+    await signOut(auth);
     router.push('/');
   };
 

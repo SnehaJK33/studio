@@ -5,6 +5,8 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from 'date-fns';
+import { collection, addDoc, query, where, getDocs, Timestamp, orderBy, serverTimestamp } from "firebase/firestore";
+import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -16,8 +18,6 @@ import {
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { useAuth } from "@/hooks/use-auth";
-import { addJournalEntry, getJournalEntries } from "@/lib/firebase/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { JournalEntry } from "@/lib/types";
 import { Loader2 } from "lucide-react";
@@ -28,10 +28,9 @@ const formSchema = z.object({
 });
 
 export default function JournalPage() {
-  const { user } = useAuth();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const { toast } = useToast();
-  const [entries, setEntries] = useState<JournalEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -41,45 +40,42 @@ export default function JournalPage() {
     },
   });
 
-  const fetchEntries = async () => {
-    if (!user) return;
-    setIsLoading(true);
-    const result = await getJournalEntries(user.uid);
-    if (result.success && result.entries) {
-      setEntries(result.entries);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Failed to load entries",
-        description: result.error,
-      });
-    }
-    setIsLoading(false);
-  };
+  const journalEntriesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+        collection(firestore, "users", user.uid, "journalEntries"), 
+        orderBy("createdAt", "desc")
+    );
+  }, [firestore, user]);
 
-  useEffect(() => {
-    fetchEntries();
-  }, [user]);
+  const { data: entries, isLoading } = useCollection<JournalEntry>(journalEntriesQuery);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) return;
     setIsSubmitting(true);
-    const result = await addJournalEntry(user.uid, values.content);
-    if (result.success) {
-      toast({
-        title: "Entry saved",
-        description: "Your thoughts are safe with us.",
-      });
-      form.reset();
-      await fetchEntries(); // Refresh entries list
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Failed to save entry",
-        description: result.error,
-      });
+    
+    const entryData = {
+        userId: user.uid,
+        content: values.content,
+        createdAt: serverTimestamp(),
+    };
+
+    try {
+        await addDoc(collection(firestore, "users", user.uid, "journalEntries"), entryData);
+        toast({
+            title: "Entry saved",
+            description: "Your thoughts are safe with us.",
+        });
+        form.reset();
+    } catch (error: any) {
+         toast({
+            variant: "destructive",
+            title: "Failed to save entry",
+            description: error.message,
+        });
+    } finally {
+        setIsSubmitting(false);
     }
-    setIsSubmitting(false);
   }
 
   return (
@@ -131,12 +127,12 @@ export default function JournalPage() {
                     <Skeleton className="h-20 w-full" />
                     <Skeleton className="h-20 w-full" />
                 </div>
-            ) : entries.length > 0 ? (
+            ) : entries && entries.length > 0 ? (
               <div className="space-y-6">
                 {entries.map((entry) => (
                   <div key={entry.id} className="border-b pb-4 last:border-b-0">
                     <p className="text-sm text-muted-foreground">
-                      {format(entry.createdAt.toDate(), 'MMMM d, yyyy - h:mm a')}
+                      {entry.createdAt ? format(entry.createdAt.toDate(), 'MMMM d, yyyy - h:mm a') : 'Just now'}
                     </p>
                     <p className="mt-2 whitespace-pre-wrap">{entry.content}</p>
                   </div>

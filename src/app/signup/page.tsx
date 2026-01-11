@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { createUserWithEmailAndPassword } from "firebase/auth";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +26,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { signUpWithEmail } from "@/lib/firebase/auth";
+import { useAuth } from "@/firebase";
 import Logo from "@/components/logo";
 import { Loader2 } from "lucide-react";
 
@@ -40,6 +41,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,21 +53,21 @@ export default function SignupPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    const result = await signUpWithEmail(values);
-    setIsLoading(false);
-
-    if (result.success) {
+    try {
+      await createUserWithEmailAndPassword(auth, values.email, values.password);
       toast({
         title: "Account created!",
         description: "You've been signed up successfully.",
       });
       router.push("/dashboard");
-    } else {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Uh oh! Something went wrong.",
-        description: result.error || "There was a problem with your request.",
+        description: error.message || "There was a problem with your request.",
       });
+    } finally {
+      setIsLoading(false);
     }
   }
 

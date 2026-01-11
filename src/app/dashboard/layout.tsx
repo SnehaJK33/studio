@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -14,6 +14,8 @@ import {
   MessageCircle,
   User,
 } from 'lucide-react';
+import { signOut } from 'firebase/auth';
+
 import Logo from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,8 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { useAuth } from '@/hooks/use-auth';
-import { signOutUser } from '@/lib/firebase/auth';
+import { useUser, useAuth } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -43,27 +44,30 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isLoading } = useAuth();
+  const { user, isUserLoading: isLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isLoading, router]);
+
   const handleSignOut = async () => {
-    await signOutUser();
+    await signOut(auth);
     router.push('/');
   };
 
   const userInitial = user?.email?.[0].toUpperCase() ?? '?';
 
-  if (isLoading) {
+  if (isLoading || !user) {
     return (
         <div className="flex h-screen w-full items-center justify-center">
             <Skeleton className="h-16 w-16 rounded-full" />
         </div>
     );
-  }
-
-  if (!user) {
-    return null; // The auth hook handles redirection
   }
 
   const sidebarNav = (
