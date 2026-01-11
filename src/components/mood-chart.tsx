@@ -50,7 +50,7 @@ export default function MoodChart({ moodEntries, isLoading }: MoodChartProps) {
         }
 
         const dailyAverages = weekDays.map(day => {
-            const entriesForDay = moodEntries.filter(entry => isSameDay(entry.createdAt.toDate(), day));
+            const entriesForDay = moodEntries.filter(entry => entry.createdAt && isSameDay(entry.createdAt.toDate(), day));
             if (entriesForDay.length === 0) {
                 return {
                     name: format(day, 'EEE'),
