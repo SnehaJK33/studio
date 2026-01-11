@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-calm-landscape",
+      "description": "A calming landscape with soft light, representing peace and mental clarity.",
+      "imageUrl": "https://images.unsplash.com/photo-1444044205806-38f3ed106c10?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxjYWxtJTIwbGFuZHNjYXBlfGVufDB8fHx8MTc2ODE0MTUxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "calm landscape"
+    }
+  ]
 }
