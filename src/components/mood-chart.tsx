@@ -4,7 +4,6 @@ import { useMemo } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
 import { format, startOfWeek, eachDayOfInterval, isSameDay } from 'date-fns';
 import { MoodEntry, Mood } from "@/lib/types";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "./ui/card";
 import { Skeleton } from "./ui/skeleton";
 
 interface MoodChartProps {
@@ -75,7 +74,7 @@ export default function MoodChart({ moodEntries, isLoading }: MoodChartProps) {
 
 
     if (isLoading) {
-        return <Skeleton className="h-[150px] w-full" />
+        return <Skeleton className="h-[180px] w-full" />
     }
 
     const CustomTooltip = ({ active, payload, label }: any) => {
@@ -104,20 +103,29 @@ export default function MoodChart({ moodEntries, isLoading }: MoodChartProps) {
       return null;
     };
 
+    const hasData = moodEntries && moodEntries.length > 0;
+
+    if (!hasData && !isLoading) {
+        return (
+            <div className="flex h-[180px] w-full items-center justify-center rounded-lg border-2 border-dashed bg-muted/50">
+                <p className="text-sm text-muted-foreground">Log your mood to see your chart!</p>
+            </div>
+        )
+    }
 
     return (
-        <div className="h-[150px]">
+        <div className="h-[180px]">
             <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data}>
                     <XAxis
                         dataKey="name"
-                        stroke="#888888"
+                        stroke="hsl(var(--muted-foreground))"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
                     />
                     <YAxis
-                        stroke="#888888"
+                        stroke="hsl(var(--muted-foreground))"
                         fontSize={12}
                         tickLine={false}
                         axisLine={false}
@@ -125,7 +133,7 @@ export default function MoodChart({ moodEntries, isLoading }: MoodChartProps) {
                         domain={[0, 5]}
                         ticks={[1, 2, 3, 4, 5]}
                     />
-                    <Tooltip content={<CustomTooltip />} cursor={{fill: 'hsl(var(--muted))', opacity: 0.5}}/>
+                    <Tooltip content={<CustomTooltip />} cursor={{fill: 'hsl(var(--accent))', opacity: 0.5}}/>
                     <Bar dataKey="mood" radius={[4, 4, 0, 0]} />
                 </BarChart>
             </ResponsiveContainer>
