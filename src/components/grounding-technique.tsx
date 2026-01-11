@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from './ui/button';
-import { Eye, Ear, Hand, Utensils, Nose } from 'lucide-react';
+import { Eye, Ear, Hand, Utensils, Wind } from 'lucide-react';
 
 const steps = [
   {
@@ -22,12 +22,12 @@ const steps = [
   },
   {
     title: '2 Things You Can Smell',
-    description: 'Pay attention to two smells in your environment. Maybe it\'s coffee brewing, a fragrant flower, or the clean scent of the air.',
-    icon: <Nose className="h-8 w-8 text-primary" />,
+    description: "Pay attention to two smells in your environment. Maybe it's coffee brewing, a fragrant flower, or the clean scent of the air.",
+    icon: <Wind className="h-8 w-8 text-primary" />,
   },
   {
     title: '1 Thing You Can Taste',
-    description: 'Focus on one thing you can taste. You could take a sip of water, notice the taste in your mouth, or chew a piece of gum.',
+    description: "Focus on one thing you can taste. You could take a sip of water, notice the taste in your mouth, or chew a piece of gum.",
     icon: <Utensils className="h-8 w-8 text-primary" />,
   },
   {
