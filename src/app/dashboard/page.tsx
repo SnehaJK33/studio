@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -32,6 +33,7 @@ import { summarizeJournalEntries } from '@/ai/flows/summarize-journal-entries';
 import MoodTracker from '@/components/mood-tracker';
 import MoodChart from '@/components/mood-chart';
 import { dailyTips } from '@/lib/wellness-tips';
+import DailyQuote from '@/components/daily-quote';
 
 function RecentJournalEntries() {
   const { user } = useUser();
@@ -245,8 +247,8 @@ export default function Dashboard() {
                 Here&apos;s a look at your personal safe space.
             </p>
        </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+
+        <Card>
           <CardHeader>
             <CardTitle>Track Your Mood</CardTitle>
             <CardDescription>How are you feeling right now?</CardDescription>
@@ -255,9 +257,12 @@ export default function Dashboard() {
             <MoodTracker />
           </CardContent>
         </Card>
-        <DailyTip />
-      </div>
-       <div className="grid gap-6 md:grid-cols-1">
+        
+       <div className="grid gap-6 md:grid-cols-2">
+         <DailyTip />
+         <DailyQuote />
+       </div>
+
         <Card>
           <CardHeader>
               <CardTitle>Your Mood Over Time</CardTitle>
@@ -267,7 +272,7 @@ export default function Dashboard() {
               <MoodChart moodEntries={moodEntries} isLoading={isLoadingMoods} />
           </CardContent>
         </Card>
-      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <RecentJournalEntries />
         <RecentAssessments />
